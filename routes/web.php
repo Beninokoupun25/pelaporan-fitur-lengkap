@@ -79,16 +79,18 @@ Route::middleware(['auth'])->group(function () {
     // ===========================================
     // NOTIFIKASI ROUTES - UNTUK SEMUA USER
     // ===========================================
-    Route::prefix('notifikasi')->name('notifikasi.')->group(function () {
-        Route::get('/', [NotifikasiController::class, 'index'])->name('index');
-        Route::get('/recent', [NotifikasiController::class, 'getRecent'])->name('recent');
-        Route::get('/count', [NotifikasiController::class, 'getUnreadCount'])->name('count');
-        Route::get('/{id}', [NotifikasiController::class, 'show'])->name('show');
-        Route::post('/{id}/read', [NotifikasiController::class, 'markAsRead'])->name('read');
-        Route::post('/read-all', [NotifikasiController::class, 'markAllAsRead'])->name('read-all');
-        Route::delete('/{id}', [NotifikasiController::class, 'destroy'])->name('destroy');
-        Route::delete('/read/delete-all', [NotifikasiController::class, 'deleteAllRead'])->name('delete-all-read');
-    });
+Route::prefix('notifikasi')->name('notifikasi.')->group(function () {
+    Route::get('/',                [NotifikasiController::class, 'index'])->name('index');
+
+    // Static routes DULU sebelum {id}
+    Route::post('/baca-semua',     [NotifikasiController::class, 'tandaiSemuaDibaca'])->name('baca-semua');
+    Route::delete('/hapus-dibaca', [NotifikasiController::class, 'hapusSudahDibaca'])->name('hapus-dibaca');
+    Route::get('/polling',         [NotifikasiController::class, 'jumlahBelumDibaca'])->name('polling');
+
+    // Dynamic routes {id} setelah static
+    Route::post('/{id}/baca',      [NotifikasiController::class, 'tandaiDibaca'])->name('baca');
+    Route::delete('/{id}',         [NotifikasiController::class, 'hapus'])->name('hapus');
+});
     
     // Email Verification Routes
     Route::get('/email/verify', [VerificationController::class, 'show'])->name('verification.notice');
@@ -232,33 +234,6 @@ if (app()->environment('local')) {
         return 'Notifikasi test berhasil dibuat!';
     });
 }
-
-Route::middleware(['auth'])->group(function () {
-
-    // Halaman daftar notifikasi
-    Route::get('/notifikasi', [NotifikasiController::class, 'index'])
-        ->name('notifikasi.index');
-
-    // Tandai satu notifikasi dibaca
-    Route::post('/notifikasi/{notifikasi}/baca', [NotifikasiController::class, 'tandaiDibaca'])
-        ->name('notifikasi.baca');
-
-    // Tandai semua dibaca
-    Route::post('/notifikasi/baca-semua', [NotifikasiController::class, 'tandaiSemuaDibaca'])
-        ->name('notifikasi.baca-semua');
-
-    // Hapus satu notifikasi
-    Route::delete('/notifikasi/{notifikasi}', [NotifikasiController::class, 'hapus'])
-        ->name('notifikasi.hapus');
-
-    // Hapus semua yang sudah dibaca
-    Route::delete('/notifikasi/hapus-dibaca', [NotifikasiController::class, 'hapusSudahDibaca'])
-        ->name('notifikasi.hapus-dibaca');
-
-    // AJAX: polling jumlah + 5 notif terbaru belum dibaca
-    Route::get('/notifikasi/polling', [NotifikasiController::class, 'jumlahBelumDibaca'])
-        ->name('notifikasi.polling');
-});
 
 // ===========================================
 // FALLBACK ROUTE (404)

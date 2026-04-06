@@ -547,7 +547,7 @@
                         @endif
                     </div>
                     <div class="notif-dd-list" id="notifList">
-                        {{-- Isi diisi via AJAX di bawah --}}
+                        {{-- Isi diisi via AJAX --}}
                         <div class="notif-dd-empty">
                             <i class="fas fa-bell-slash"></i>
                             <p>Memuat notifikasi…</p>
@@ -805,19 +805,20 @@
 
     /* ══════════════════════════════════
        LOAD NOTIFIKASI via AJAX
+       Menggunakan route: notifikasi.polling
     ══════════════════════════════════ */
     let notifLoaded = false;
 
     function loadNotifikasi() {
         if (notifLoaded) return;
-        fetch('{{ route("notifikasi.recent") }}', {
+        fetch('{{ route("notifikasi.polling") }}', {  {{-- ✅ GANTI: notifikasi.recent → notifikasi.polling --}}
             headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
         })
         .then(r => r.json())
         .then(data => {
             notifLoaded = true;
             const list = document.getElementById('notifList');
-            if (!data.data || data.data.length === 0) {
+            if (!data.terbaru || data.terbaru.length === 0) {  {{-- ✅ GANTI: data.data → data.terbaru --}}
                 list.innerHTML = `
                     <div class="notif-dd-empty">
                         <i class="fas fa-bell-slash"></i>
@@ -825,14 +826,14 @@
                     </div>`;
                 return;
             }
-            list.innerHTML = data.data.map(function(n) {
+            list.innerHTML = data.terbaru.map(function(n) {  {{-- ✅ GANTI: data.data → data.terbaru --}}
                 return `<a href="{{ route('notifikasi.index') }}" class="notif-dd-item ${n.is_read ? '' : 'unread'}"
                            onclick="markRead(${n.id}, event)">
                     <div class="notif-dd-dot"></div>
                     <div>
                         <div class="notif-dd-title">${escHtml(n.judul)}</div>
                         <div class="notif-dd-msg">${escHtml(n.pesan)}</div>
-                        <div class="notif-dd-time">${n.created_at_human || ''}</div>
+                        <div class="notif-dd-time">${n.waktu || ''}</div>  {{-- ✅ GANTI: created_at_human → waktu --}}
                     </div>
                 </a>`;
             }).join('');
@@ -848,7 +849,7 @@
 
     /* ── Mark single as read ── */
     window.markRead = function(id, e) {
-        fetch('/notifikasi/' + id + '/read', {
+        fetch('/notifikasi/' + id + '/baca', {  {{-- ✅ GANTI: /read → /baca --}}
             method: 'POST',
             headers: {
                 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
@@ -862,7 +863,7 @@
     if (markAllBtn) {
         markAllBtn.addEventListener('click', function(e) {
             e.preventDefault();
-            fetch('{{ route("notifikasi.read-all") }}', {
+            fetch('{{ route("notifikasi.baca-semua") }}', {  {{-- ✅ GANTI: notifikasi.read-all → notifikasi.baca-semua --}}
                 method: 'POST',
                 headers: {
                     'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
@@ -879,12 +880,12 @@
 
     /* ── Auto-refresh notif badge every 60s ── */
     setInterval(function() {
-        fetch('{{ route("notifikasi.count") }}', {
+        fetch('{{ route("notifikasi.polling") }}', {  {{-- ✅ GANTI: notifikasi.count → notifikasi.polling --}}
             headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
         })
         .then(r => r.json())
         .then(function(data) {
-            const count = data.count || 0;
+            const count = data.jumlah || 0;  {{-- ✅ GANTI: data.count → data.jumlah --}}
             const badges = document.querySelectorAll('.sip-notif-badge');
             if (count > 0) {
                 const label = count > 99 ? '99+' : count;
