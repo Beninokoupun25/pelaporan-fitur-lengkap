@@ -34,6 +34,10 @@ class NotifikasiService
      */
     public static function laporanDiverifikasi($laporan): void
     {
+        if (!$laporan->user_id) {
+            return;
+        }
+
         Notifikasi::kirim(
             $laporan->user_id,
             'Laporan Anda Diverifikasi',
@@ -49,6 +53,10 @@ class NotifikasiService
      */
     public static function laporanDitolak($laporan, ?string $alasan = null): void
     {
+        if (!$laporan->user_id) {
+            return;
+        }
+
         $pesan = "Laporan \"{$laporan->judul}\" Anda ditolak.";
         if ($alasan) {
             $pesan .= " Alasan: {$alasan}.";
@@ -78,13 +86,15 @@ class NotifikasiService
         $petugas = $penanganan->petugas; // relasi User role=petugas
 
         // → Masyarakat
-        Notifikasi::kirim(
-            $laporan->user_id,
-            'Laporan Sedang Diproses',
-            "Laporan \"{$laporan->judul}\" sedang ditangani oleh Petugas {$petugas->name}.",
-            'penanganan',
-            $laporan->id
-        );
+        if ($laporan->user_id) {
+            Notifikasi::kirim(
+                $laporan->user_id,
+                'Laporan Sedang Diproses',
+                "Laporan \"{$laporan->judul}\" sedang ditangani oleh Petugas {$petugas->name}.",
+                'penanganan',
+                $laporan->id
+            );
+        }
 
         // → Petugas
         Notifikasi::kirim(
@@ -107,13 +117,15 @@ class NotifikasiService
         $petugas = $penanganan->petugas;
 
         // → Masyarakat
-        Notifikasi::kirim(
-            $laporan->user_id,
-            'Laporan Selesai Ditangani',
-            "Laporan \"{$laporan->judul}\" telah selesai ditangani oleh Petugas {$petugas->name}. Terima kasih atas laporan Anda!",
-            'selesai',
-            $laporan->id
-        );
+        if ($laporan->user_id) {
+            Notifikasi::kirim(
+                $laporan->user_id,
+                'Laporan Selesai Ditangani',
+                "Laporan \"{$laporan->judul}\" telah selesai ditangani oleh Petugas {$petugas->name}. Terima kasih atas laporan Anda!",
+                'selesai',
+                $laporan->id
+            );
+        }
 
         // → Admin
         $adminIds = User::where('role', 'admin')->pluck('id')->toArray();

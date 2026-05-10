@@ -459,8 +459,8 @@
             <li><a href="{{ route('map.index') }}"><i class="fas fa-map-marked-alt" style="font-size:.75rem;margin-right:.3rem;"></i>Peta</a></li>
         </ul>
         <div class="nav-right">
-            <a href="{{ route('login') }}" class="btn-nv btn-nv-outline"><i class="fas fa-sign-in-alt"></i>Login</a>
-            <a href="{{ route('register') }}" class="btn-nv btn-nv-fill"><i class="fas fa-user-plus"></i>Register</a>
+            <a href="{{ route('login') }}" class="btn-nv btn-nv-outline"><i class="fas fa-sign-in-alt"></i>Login Petugas</a>
+            <a href="{{ route('masyarakat.laporan.create') }}" class="btn-nv btn-nv-fill"><i class="fas fa-camera"></i>Buat Laporan</a>
         </div>
         <button class="nav-toggle" id="navToggle" aria-label="Buka menu">
             <span></span><span></span><span></span>
@@ -475,10 +475,10 @@
     <a href="#fitur">Fitur</a>
     <a href="#tentang">Tentang</a>
     <a href="#kontak">Kontak</a>
-    <a href="#">Peta Interaktif</a>
+    <a href="{{ route('map.index') }}">Peta Interaktif</a>
     <div class="mob-cta">
-        <a href="{{ route('login') }}" class="mob-login">Login</a>
-        <a href="{{ route('register') }}" class="mob-reg">Register</a>
+        <a href="{{ route('login') }}" class="mob-login">Login Petugas</a>
+        <a href="{{ route('masyarakat.laporan.create') }}" class="mob-reg">Buat Laporan</a>
     </div>
 </div>
 
@@ -493,7 +493,7 @@
                 Sistem Informasi Geografis (SIG) untuk Kota Ambon yang lebih bersih dan sehat.
             </p>
             <div class="hero-actions">
-                <a href="{{ route('register') }}" class="btn-hw"><i class="fas fa-user-plus"></i>Daftar Sekarang</a>
+                <a href="{{ route('masyarakat.laporan.create') }}" class="btn-hw"><i class="fas fa-camera"></i>Buat Laporan</a>
                 <a href="{{ route('map.index') }}" class="btn-hg"><i class="fas fa-map-marked-alt"></i>Lihat Peta</a>
             </div>
             <div class="hero-stats">
@@ -632,8 +632,8 @@
             <h2>Siap Berkontribusi?</h2>
             <p>Mari bersama-sama menjaga kebersihan Kota Ambon dengan melaporkan lokasi sampah ilegal di sekitar Anda.</p>
             <div class="cta-btns">
-                <a href="#" class="btn-hw"><i class="fas fa-user-plus"></i>Daftar Sekarang</a>
-                <a href="#" class="btn-hg"><i class="fas fa-map-marked-alt"></i>Lihat Peta</a>
+                <a href="{{ route('masyarakat.laporan.create') }}" class="btn-hw"><i class="fas fa-camera"></i>Buat Laporan</a>
+                <a href="{{ route('map.index') }}" class="btn-hg"><i class="fas fa-map-marked-alt"></i>Lihat Peta</a>
             </div>
         </div>
     </div>

@@ -201,7 +201,7 @@
                     <div class="mb-3">
                         <label class="form-label">Foto Bukti</label>
                         <input type="file" name="foto_bukti" class="form-control" accept="image/*">
-                        <small class="text-muted">Format: JPG, JPEG, PNG. Maks: 2MB</small>
+                        <small class="text-muted">Format: JPG, JPEG, PNG.</small>
                     </div>
                 </div>
                 <div class="modal-footer">

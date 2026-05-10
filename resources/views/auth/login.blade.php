@@ -397,6 +397,9 @@
                     <input type="checkbox" name="remember" {{ old('remember') ? 'checked' : '' }}>
                     Ingat saya
                 </label>
+                @if (Route::has('password.request'))
+                    <a href="{{ route('password.request') }}" class="forgot">Lupa password?</a>
+                @endif
             </div>
 
             <button type="submit" class="btn" id="loginBtn">
@@ -409,7 +412,7 @@
         </form>
 
         <div class="reg">
-            Belum punya akun? <a href="{{ route('register') }}">Daftar sekarang</a>
+            Masyarakat bisa <a href="{{ route('masyarakat.laporan.create') }}">buat laporan tanpa akun</a>
         </div>
 
         <a href="{{ route('home') }}" class="back">

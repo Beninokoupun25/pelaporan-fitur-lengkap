@@ -7,12 +7,14 @@
 <div class="container-fluid px-0 px-md-2 px-lg-3">
     <div class="row g-0">
         <!-- Sidebar - Hidden on mobile, visible on desktop -->
-        <div class="d-none d-md-block col-md-3 col-lg-2 px-0">
-            @include('masyarakat.partials.sidebar')
-        </div>
+        @auth
+            <div class="d-none d-md-block col-md-3 col-lg-2 px-0">
+                @include('masyarakat.partials.sidebar')
+            </div>
+        @endauth
         
         <!-- Main Content -->
-        <div class="col-12 col-md-9 col-lg-10">
+        <div class="col-12 @auth col-md-9 col-lg-10 @endauth">
             <div class="p-3 p-md-4 p-lg-5">
                 <!-- Header with Back Button -->
                 <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center mb-3 mb-md-4 gap-2">
@@ -20,12 +22,19 @@
                         <i class="fas fa-plus-circle me-2 text-success"></i>
                         Buat Laporan Baru
                     </h4>
-                    <a href="{{ route('masyarakat.laporan.index') }}" class="btn btn-outline-secondary btn-sm btn-md-md">
+                    <a href="{{ Auth::check() ? route('masyarakat.laporan.index') : route('home') }}" class="btn btn-outline-secondary btn-sm btn-md-md">
                         <i class="fas fa-arrow-left me-2"></i>
                         <span class="d-none d-sm-inline">Kembali</span>
                         <span class="d-sm-none">Back</span>
                     </a>
                 </div>
+
+                @if(session('success'))
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        <i class="fas fa-check-circle me-2"></i>{{ session('success') }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                @endif
                 
                 <!-- Form Card -->
                 <div class="card border-0 shadow-sm">
@@ -89,31 +98,45 @@
                                         @enderror
                                     </div>
                                     
-                                    <!-- Upload Foto -->
+                                    <!-- Kamera Foto -->
                                     <div class="mb-3 mb-md-4">
                                         <label for="foto" class="form-label fw-semibold small text-uppercase text-muted">
-                                            Foto Bukti
-                                            <span class="fw-normal text-muted">(Opsional)</span>
+                                            Foto Bukti <span class="text-danger">*</span>
                                         </label>
-                                        <div class="upload-area border rounded-3 p-3 p-md-4 text-center" id="uploadArea">
+                                        <div class="upload-area border rounded-3 p-3 p-md-4 text-center" id="cameraArea">
                                             <input type="file" 
                                                    class="d-none" 
                                                    id="foto" 
                                                    name="foto" 
                                                    accept="image/jpeg,image/png,image/jpg"
-                                                   onchange="previewFile(this)">
-                                            <div id="uploadPrompt">
-                                                <i class="fas fa-cloud-upload-alt fa-2x fa-md-3 text-success mb-2"></i>
-                                                <h6 class="fw-bold small">Upload Foto</h6>
+                                                   capture="environment"
+                                                   required
+                                                   onchange="handleCapturedFile(this)">
+                                            <video id="cameraStream" class="d-none rounded w-100 mb-2" style="max-height: 240px; object-fit: cover;" autoplay playsinline></video>
+                                            <canvas id="cameraCanvas" class="d-none"></canvas>
+                                            <div id="cameraPrompt">
+                                                <i class="fas fa-camera fa-2x fa-md-3 text-success mb-2"></i>
+                                                <h6 class="fw-bold small">Ambil Foto dari Kamera</h6>
                                                 <p class="text-muted small mb-2">
-                                                    Drag & drop atau klik untuk memilih
+                                                    Gunakan kamera perangkat untuk bukti laporan
                                                 </p>
-                                                <button type="button" class="btn btn-outline-success btn-sm" onclick="document.getElementById('foto').click()">
-                                                    <i class="fas fa-upload me-2"></i>Pilih Foto
+                                                <button type="button" class="btn btn-outline-success btn-sm" onclick="startCamera()">
+                                                    <i class="fas fa-video me-2"></i>Buka Kamera
+                                                </button>
+                                                <button type="button" class="btn btn-outline-info btn-sm ms-1" onclick="document.getElementById('foto').click()">
+                                                    <i class="fas fa-mobile-alt me-2"></i>Kamera HP
                                                 </button>
                                                 <p class="text-muted small mt-2 mb-0">
-                                                    Format: JPG, PNG (Maks. 2MB)
+                                                    Foto otomatis dikompres sebelum dikirim
                                                 </p>
+                                            </div>
+                                            <div id="cameraControls" class="d-none">
+                                                <button type="button" class="btn btn-success btn-sm" onclick="captureFromCamera()">
+                                                    <i class="fas fa-camera me-2"></i>Ambil Foto
+                                                </button>
+                                                <button type="button" class="btn btn-outline-secondary btn-sm ms-1" onclick="stopCamera()">
+                                                    <i class="fas fa-times me-2"></i>Batal
+                                                </button>
                                             </div>
                                             <div id="filePreview" class="d-none">
                                                 <div class="position-relative d-inline-block">
@@ -412,15 +435,18 @@
     }
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.css" />
 @endpush
 
 @push('scripts')
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.js"></script>
 <script>
     // Global variables
     var map;
     var marker;
     var geocoder;
+    var activeCameraStream = null;
 
     $(document).ready(function() {
         console.log('Document ready, initializing map...');
@@ -664,21 +690,63 @@
         });
     }
 
-    // File preview
-    function previewFile(input) {
+    function startCamera() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            document.getElementById('foto').click();
+            return;
+        }
+
+        navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: 'environment' } },
+            audio: false
+        }).then(function(stream) {
+            activeCameraStream = stream;
+            var video = document.getElementById('cameraStream');
+            video.srcObject = stream;
+            $('#cameraPrompt').addClass('d-none');
+            $('#filePreview').addClass('d-none');
+            $('#cameraStream').removeClass('d-none');
+            $('#cameraControls').removeClass('d-none');
+        }).catch(function() {
+            document.getElementById('foto').click();
+        });
+    }
+
+    function stopCamera() {
+        if (activeCameraStream) {
+            activeCameraStream.getTracks().forEach(function(track) {
+                track.stop();
+            });
+            activeCameraStream = null;
+        }
+
+        $('#cameraStream').addClass('d-none');
+        $('#cameraControls').addClass('d-none');
+        $('#cameraPrompt').removeClass('d-none');
+    }
+
+    function captureFromCamera() {
+        var video = document.getElementById('cameraStream');
+        if (!video.videoWidth || !video.videoHeight) {
+            return;
+        }
+
+        var canvas = document.getElementById('cameraCanvas');
+        var size = fitInside(video.videoWidth, video.videoHeight, 1280, 1280);
+        canvas.width = size.width;
+        canvas.height = size.height;
+        canvas.getContext('2d').drawImage(video, 0, 0, size.width, size.height);
+
+        canvas.toBlob(function(blob) {
+            setCompressedFile(blob, 'kamera-laporan.jpg');
+            stopCamera();
+        }, 'image/jpeg', 0.75);
+    }
+
+    function handleCapturedFile(input) {
         var file = input.files[0];
         
         if (file) {
-            if (file.size > 2 * 1024 * 1024) {
-                Swal.fire({
-                    icon: 'error',
-                    title: 'File Terlalu Besar',
-                    text: 'Ukuran file maksimal 2MB'
-                });
-                input.value = '';
-                return;
-            }
-            
             var validTypes = ['image/jpeg', 'image/png', 'image/jpg'];
             if (!validTypes.includes(file.type)) {
                 Swal.fire({
@@ -689,29 +757,61 @@
                 input.value = '';
                 return;
             }
-            
-            var reader = new FileReader();
-            
-            reader.onload = function(e) {
-                $('#previewImage').attr('src', e.target.result);
-                $('#fileInfo').html(`
-                    <small class="text-success">
-                        <i class="fas fa-check-circle me-1"></i>
-                        ${file.name} (${(file.size / 1024).toFixed(1)} KB)
-                    </small>
-                `);
-                $('#uploadPrompt').addClass('d-none');
-                $('#filePreview').removeClass('d-none');
-            };
-            
-            reader.readAsDataURL(file);
+
+            compressImageFile(file).then(function(blob) {
+                setCompressedFile(blob, 'kamera-laporan.jpg');
+            });
         }
+    }
+
+    function compressImageFile(file) {
+        return new Promise(function(resolve) {
+            var img = new Image();
+            img.onload = function() {
+                var canvas = document.getElementById('cameraCanvas');
+                var size = fitInside(img.width, img.height, 1280, 1280);
+                canvas.width = size.width;
+                canvas.height = size.height;
+                canvas.getContext('2d').drawImage(img, 0, 0, size.width, size.height);
+                canvas.toBlob(function(blob) {
+                    resolve(blob);
+                    URL.revokeObjectURL(img.src);
+                }, 'image/jpeg', 0.75);
+            };
+            img.src = URL.createObjectURL(file);
+        });
+    }
+
+    function setCompressedFile(blob, fileName) {
+        var compressedFile = new File([blob], fileName, { type: 'image/jpeg' });
+        var dataTransfer = new DataTransfer();
+        dataTransfer.items.add(compressedFile);
+        document.getElementById('foto').files = dataTransfer.files;
+
+        $('#previewImage').attr('src', URL.createObjectURL(compressedFile));
+        $('#fileInfo').html(`
+            <small class="text-success">
+                <i class="fas fa-check-circle me-1"></i>
+                Foto siap dikirim (${(compressedFile.size / 1024).toFixed(1)} KB)
+            </small>
+        `);
+        $('#cameraPrompt').addClass('d-none');
+        $('#filePreview').removeClass('d-none');
+    }
+
+    function fitInside(width, height, maxWidth, maxHeight) {
+        var ratio = Math.min(maxWidth / width, maxHeight / height, 1);
+        return {
+            width: Math.round(width * ratio),
+            height: Math.round(height * ratio)
+        };
     }
 
     // Remove file
     function removeFile() {
+        stopCamera();
         $('#foto').val('');
-        $('#uploadPrompt').removeClass('d-none');
+        $('#cameraPrompt').removeClass('d-none');
         $('#filePreview').addClass('d-none');
         $('#previewImage').attr('src', '#');
     }
@@ -740,6 +840,7 @@
         var lat = $('#latitude').val();
         var lng = $('#longitude').val();
         var deskripsi = $('#deskripsi').val();
+        var foto = $('#foto')[0].files[0];
         
         if (!lat || !lng) {
             e.preventDefault();
@@ -767,6 +868,16 @@
                 icon: 'warning',
                 title: 'Deskripsi Terlalu Panjang',
                 text: 'Deskripsi maksimal 500 karakter'
+            });
+            return false;
+        }
+
+        if (!foto) {
+            e.preventDefault();
+            Swal.fire({
+                icon: 'warning',
+                title: 'Foto Belum Diambil',
+                text: 'Silakan ambil foto bukti menggunakan kamera terlebih dahulu'
             });
             return false;
         }

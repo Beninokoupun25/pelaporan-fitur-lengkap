@@ -365,8 +365,8 @@
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('register') ? 'active' : '' }}" href="{{ route('register') }}">
-                                <i class="fas fa-user-plus me-1"></i>Register
+                            <a class="nav-link {{ request()->routeIs('masyarakat.laporan.create') ? 'active' : '' }}" href="{{ route('masyarakat.laporan.create') }}">
+                                <i class="fas fa-camera me-1"></i>Buat Laporan
                             </a>
                         </li>
                     @else

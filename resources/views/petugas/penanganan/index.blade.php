@@ -212,8 +212,9 @@
                 <div class="modal-body">
                     <p>Apakah Anda yakin ingin menyelesaikan penanganan ini?</p>
                     <div class="mb-3">
-                        <label class="form-label">Keterangan (opsional)</label>
-                        <textarea name="keterangan" class="form-control" rows="2"></textarea>
+                        <label class="form-label">Deskripsi Penanganan <span class="text-danger">*</span></label>
+                        <textarea name="deskripsi_penanganan" class="form-control" rows="3" minlength="10" required></textarea>
+                        <small class="text-muted">Minimal 10 karakter.</small>
                     </div>
                 </div>
                 <div class="modal-footer">

@@ -122,16 +122,17 @@ class LaporanController extends Controller
         
         $laporan->save();
 
-        // Kirim notifikasi ke pelapor
-        Notifikasi::create([
-            'user_id' => $laporan->user_id,
-            'judul' => 'Laporan ' . ($request->status == 'diverifikasi' ? 'Diverifikasi' : 'Ditolak'),
-            'pesan' => $request->status == 'diverifikasi' 
-                      ? 'Laporan Anda dengan judul "' . $laporan->judul . '" telah diverifikasi dan akan segera diproses oleh petugas.'
-                      : 'Laporan Anda dengan judul "' . $laporan->judul . '" ditolak. Alasan: ' . $request->catatan_penolakan,
-            'tipe' => 'verifikasi',
-            'reference_id' => $laporan->id
-        ]);
+        if ($laporan->user_id) {
+            Notifikasi::create([
+                'user_id' => $laporan->user_id,
+                'judul' => 'Laporan ' . ($request->status == 'diverifikasi' ? 'Diverifikasi' : 'Ditolak'),
+                'pesan' => $request->status == 'diverifikasi'
+                          ? 'Laporan Anda dengan judul "' . $laporan->judul . '" telah diverifikasi dan akan segera diproses oleh petugas.'
+                          : 'Laporan Anda dengan judul "' . $laporan->judul . '" ditolak. Alasan: ' . $request->catatan_penolakan,
+                'tipe' => 'verifikasi',
+                'reference_id' => $laporan->id
+            ]);
+        }
 
         // Jika diverifikasi, cari petugas yang tersedia dan kirim notifikasi
         if ($request->status == 'diverifikasi') {
@@ -189,14 +190,15 @@ class LaporanController extends Controller
             'reference_id' => $laporan->id
         ]);
 
-        // Notifikasi ke pelapor
-        Notifikasi::create([
-            'user_id' => $laporan->user_id,
-            'judul' => 'Laporan Sedang Diproses',
-            'pesan' => 'Laporan Anda sedang diproses oleh petugas.',
-            'tipe' => 'penanganan',
-            'reference_id' => $laporan->id
-        ]);
+        if ($laporan->user_id) {
+            Notifikasi::create([
+                'user_id' => $laporan->user_id,
+                'judul' => 'Laporan Sedang Diproses',
+                'pesan' => 'Laporan Anda sedang diproses oleh petugas.',
+                'tipe' => 'penanganan',
+                'reference_id' => $laporan->id
+            ]);
+        }
 
         return redirect()->route('admin.laporan.show', $id)
                         ->with('success', 'Laporan berhasil ditugaskan ke petugas!');
@@ -248,14 +250,15 @@ class LaporanController extends Controller
                 }
                 $laporan->save();
 
-                // Notifikasi ke masing-masing pelapor
-                Notifikasi::create([
-                    'user_id' => $laporan->user_id,
-                    'judul' => 'Laporan ' . ($status == 'diverifikasi' ? 'Diverifikasi' : 'Ditolak'),
-                    'pesan' => 'Laporan Anda telah diverifikasi secara massal.',
-                    'tipe' => 'verifikasi',
-                    'reference_id' => $laporan->id
-                ]);
+                if ($laporan->user_id) {
+                    Notifikasi::create([
+                        'user_id' => $laporan->user_id,
+                        'judul' => 'Laporan ' . ($status == 'diverifikasi' ? 'Diverifikasi' : 'Ditolak'),
+                        'pesan' => 'Laporan Anda telah diverifikasi secara massal.',
+                        'tipe' => 'verifikasi',
+                        'reference_id' => $laporan->id
+                    ]);
+                }
             }
         }
 

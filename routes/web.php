@@ -46,6 +46,13 @@ Route::prefix('map')->name('map.')->group(function () {
     Route::get('/statistik', [MapController::class, 'getStatistik'])->name('statistik');
 });
 
+// Laporan publik untuk masyarakat tanpa login/register
+Route::prefix('masyarakat')->name('masyarakat.')->group(function () {
+    Route::get('/laporan', [MasyarakatLaporan::class, 'index'])->name('laporan.index');
+    Route::get('/laporan/create', [MasyarakatLaporan::class, 'create'])->name('laporan.create');
+    Route::post('/laporan', [MasyarakatLaporan::class, 'store'])->name('laporan.store');
+});
+
 // Auth Routes
 Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [LoginController::class, 'login']);
@@ -127,7 +134,7 @@ Route::prefix('notifikasi')->name('notifikasi.')->group(function () {
         });
         
         // Laporan
-        Route::resource('laporan', MasyarakatLaporan::class)->except(['edit', 'update', 'destroy']);
+        Route::resource('laporan', MasyarakatLaporan::class)->except(['index', 'create', 'store', 'edit', 'update', 'destroy']);
         Route::get('/laporan-json', [MasyarakatLaporan::class, 'getLaporanJson'])->name('laporan.json');
         Route::get('/laporan/{id}/track', [MasyarakatLaporan::class, 'track'])->name('laporan.track');
         Route::get('/laporan/{id}/cancel', [MasyarakatLaporan::class, 'cancel'])->name('laporan.cancel');

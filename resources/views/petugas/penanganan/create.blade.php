@@ -83,7 +83,7 @@
                             @enderror
                             <div class="form-text">
                                 <i class="fas fa-info-circle me-1"></i>
-                                Format: JPG, JPEG, PNG. Maksimal 2MB. (Opsional)
+                                Format: JPG, JPEG, PNG. (Opsional)
                             </div>
                             
                             <!-- Preview Foto -->

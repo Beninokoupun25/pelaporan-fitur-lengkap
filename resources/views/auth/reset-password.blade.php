@@ -88,9 +88,9 @@
     
     <div class="guest-footer">
         <p class="mb-0">
-            Belum punya akun? 
-            <a href="{{ route('register') }}" class="text-success">
-                <i class="fas fa-user-plus me-1"></i>Daftar Sekarang
+            Ingin melapor sebagai masyarakat?
+            <a href="{{ route('masyarakat.laporan.create') }}" class="text-success">
+                <i class="fas fa-camera me-1"></i>Buat Laporan
             </a>
         </p>
     </div>

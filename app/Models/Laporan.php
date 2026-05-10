@@ -32,7 +32,12 @@ class Laporan extends Model
     // Relasi dengan User (pelapor)
     public function user()
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class)->withDefault([
+            'name' => 'Masyarakat Umum',
+            'email' => '-',
+            'no_hp' => null,
+            'alamat' => '-',
+        ]);
     }
 
     // Relasi dengan Penanganan

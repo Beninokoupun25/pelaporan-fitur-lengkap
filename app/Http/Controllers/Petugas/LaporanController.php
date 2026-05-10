@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Models\Laporan;
 use App\Models\User;
 use App\Models\Penanganan;
+use App\Models\Notifikasi;
 use Carbon\Carbon;
 
 class LaporanController extends Controller
@@ -266,14 +267,15 @@ public function assignPetugas(Request $request, $id)
         'reference_id' => $laporan->id
     ]);
 
-    // Notifikasi ke pelapor
-    Notifikasi::create([
-        'user_id' => $laporan->user_id,
-        'judul' => 'Laporan Sedang Diproses',
-        'pesan' => 'Laporan Anda sedang diproses oleh petugas.',
-        'tipe' => 'penanganan',
-        'reference_id' => $laporan->id
-    ]);
+    if ($laporan->user_id) {
+        Notifikasi::create([
+            'user_id' => $laporan->user_id,
+            'judul' => 'Laporan Sedang Diproses',
+            'pesan' => 'Laporan Anda sedang diproses oleh petugas.',
+            'tipe' => 'penanganan',
+            'reference_id' => $laporan->id
+        ]);
+    }
 
     return redirect()->route('admin.laporan.show', $id)
                     ->with('success', 'Laporan berhasil ditugaskan ke petugas!');

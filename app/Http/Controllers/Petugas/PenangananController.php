@@ -98,7 +98,7 @@ class PenangananController extends Controller
     {
         $request->validate([
             'deskripsi_penanganan' => 'required|string|min:10',
-            'foto_bukti' => 'nullable|image|mimes:jpeg,png,jpg|max:2048'
+            'foto_bukti' => 'nullable|image|mimes:jpeg,png,jpg'
         ]);
 
         $laporan = Laporan::findOrFail($laporan_id);
@@ -136,14 +136,15 @@ class PenangananController extends Controller
 
         $penanganan = Penanganan::create($data);
 
-        // Notifikasi ke pelapor
-        Notifikasi::create([
-            'user_id' => $laporan->user_id,
-            'judul' => 'Laporan Diproses',
-            'pesan' => 'Laporan Anda dengan judul "' . $laporan->judul . '" sedang diproses oleh petugas.',
-            'tipe' => 'penanganan',
-            'reference_id' => $laporan->id
-        ]);
+        if ($laporan->user_id) {
+            Notifikasi::create([
+                'user_id' => $laporan->user_id,
+                'judul' => 'Laporan Diproses',
+                'pesan' => 'Laporan Anda dengan judul "' . $laporan->judul . '" sedang diproses oleh petugas.',
+                'tipe' => 'penanganan',
+                'reference_id' => $laporan->id
+            ]);
+        }
 
         // Notifikasi ke admin
         $admins = \App\Models\User::where('role', 'admin')->get();
@@ -218,7 +219,7 @@ class PenangananController extends Controller
 
         $request->validate([
             'deskripsi_penanganan' => 'required|string|min:10',
-            'foto_bukti' => 'nullable|image|mimes:jpeg,png,jpg|max:2048'
+            'foto_bukti' => 'nullable|image|mimes:jpeg,png,jpg'
         ]);
 
         $data = [
@@ -262,7 +263,7 @@ class PenangananController extends Controller
 
         $request->validate([
             'deskripsi_penanganan' => 'required|string|min:10',
-            'foto_bukti' => 'nullable|image|mimes:jpeg,png,jpg|max:2048'
+            'foto_bukti' => 'nullable|image|mimes:jpeg,png,jpg'
         ]);
 
         // Update status penanganan
@@ -287,14 +288,15 @@ class PenangananController extends Controller
         $laporan->status = 'selesai';
         $laporan->save();
 
-        // Notifikasi ke pelapor
-        Notifikasi::create([
-            'user_id' => $laporan->user_id,
-            'judul' => 'Laporan Selesai',
-            'pesan' => 'Laporan Anda dengan judul "' . $laporan->judul . '" telah selesai ditangani. Terima kasih atas partisipasinya!',
-            'tipe' => 'penanganan',
-            'reference_id' => $laporan->id
-        ]);
+        if ($laporan->user_id) {
+            Notifikasi::create([
+                'user_id' => $laporan->user_id,
+                'judul' => 'Laporan Selesai',
+                'pesan' => 'Laporan Anda dengan judul "' . $laporan->judul . '" telah selesai ditangani. Terima kasih atas partisipasinya!',
+                'tipe' => 'penanganan',
+                'reference_id' => $laporan->id
+            ]);
+        }
 
         // Notifikasi ke admin
         $admins = \App\Models\User::where('role', 'admin')->get();

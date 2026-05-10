@@ -19,7 +19,39 @@
 </head>
 <body>
     <div id="app">
-        @include('layouts.navbar')
+        @auth
+            @include('layouts.navbar')
+        @else
+            <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+                <div class="container">
+                    <a class="navbar-brand fw-bold text-success" href="{{ route('home') }}">
+                        <i class="fas fa-leaf me-1"></i>SIPEDULI
+                    </a>
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#guestNavbar" aria-controls="guestNavbar" aria-expanded="false" aria-label="Toggle navigation">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                    <div class="collapse navbar-collapse" id="guestNavbar">
+                        <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ route('map.index') }}">
+                                    <i class="fas fa-map-marked-alt me-1"></i>Peta
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->routeIs('login') ? 'active' : '' }}" href="{{ route('login') }}">
+                                    <i class="fas fa-sign-in-alt me-1"></i>Login Petugas
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="btn btn-success btn-sm" href="{{ route('masyarakat.laporan.create') }}">
+                                    <i class="fas fa-camera me-1"></i>Buat Laporan
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </nav>
+        @endauth
         
         <main class="py-4">
             @yield('content')
